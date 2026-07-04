@@ -1,0 +1,1522 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Venlare — Sites que trazem pacientes de verdade</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  :root {
+    --bg: #0a0a14;
+    --bg2: #0f0f1e;
+    --bg3: #13132a;
+    --purple: #a855f7;
+    --purple-deep: #7c3aed;
+    --purple-faint: rgba(168,85,247,0.08);
+    --gold: #c9a84c;
+    --gold-light: #e8cc7a;
+    --text: #f0eeff;
+    --muted: #9ca3af;
+    --subtle: #4b5563;
+    --border: rgba(168,85,247,0.15);
+  }
+
+  body {
+    font-family: 'Space Grotesk', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* ── NOISE TEXTURE OVERLAY ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.4;
+  }
+
+  .container { max-width: 1100px; margin: 0 auto; padding: 0 28px; position: relative; z-index: 1; }
+
+  /* ── NAV ── */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(10,10,20,0.85);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    padding: 0;
+  }
+  .nav-inner {
+    max-width: 1100px; margin: 0 auto; padding: 0 28px;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 68px;
+  }
+  .logo {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 26px; font-weight: 700; letter-spacing: -0.5px;
+    display: flex; align-items: baseline; gap: 0;
+    text-decoration: none;
+  }
+  .logo-v { color: var(--gold); font-weight: 700; }
+  .logo-rest { color: var(--text); font-weight: 300; }
+  .logo-line {
+    display: block; width: 18px; height: 2px;
+    background: linear-gradient(90deg, var(--gold), var(--gold-light));
+    border-radius: 2px; margin-top: 2px;
+  }
+  .logo-wrap { display: flex; flex-direction: column; }
+  .nav-links { display: flex; align-items: center; gap: 32px; }
+  .nav-links a {
+    font-size: 14px; color: var(--muted); text-decoration: none;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--text); }
+  .nav-cta {
+    background: linear-gradient(135deg, var(--purple-deep), var(--purple));
+    color: #fff; border: none; border-radius: 8px;
+    padding: 10px 22px; font-size: 14px; font-weight: 600;
+    cursor: pointer; font-family: inherit;
+    transition: opacity 0.2s, transform 0.2s;
+    text-decoration: none; display: inline-block;
+  }
+  .nav-cta:hover { opacity: 0.88; transform: translateY(-1px); }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    display: flex; align-items: center;
+    position: relative; overflow: hidden;
+    padding: 100px 0 80px;
+  }
+
+  /* Grade de pontos no fundo */
+  .hero-grid {
+    position: absolute; inset: 0;
+    background-image:
+      radial-gradient(circle, rgba(168,85,247,0.25) 1px, transparent 1px);
+    background-size: 40px 40px;
+    mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 20%, transparent 100%);
+    -webkit-mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 20%, transparent 100%);
+  }
+
+  /* Orbs de luz */
+  .orb {
+    position: absolute; border-radius: 50%;
+    filter: blur(80px); pointer-events: none;
+  }
+  .orb-1 {
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(124,58,237,0.35) 0%, transparent 70%);
+    top: -100px; left: -150px;
+  }
+  .orb-2 {
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(201,168,76,0.2) 0%, transparent 70%);
+    top: 100px; right: -100px;
+  }
+  .orb-3 {
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(168,85,247,0.15) 0%, transparent 70%);
+    bottom: -50px; right: 200px;
+  }
+
+  /* Linhas diagonais decorativas */
+  .hero-lines {
+    position: absolute; inset: 0; pointer-events: none; overflow: hidden;
+  }
+  .hero-lines::before {
+    content: '';
+    position: absolute;
+    width: 1px; height: 60%;
+    background: linear-gradient(180deg, transparent, rgba(168,85,247,0.4), transparent);
+    right: 28%; top: 10%;
+    transform: rotate(12deg);
+  }
+  .hero-lines::after {
+    content: '';
+    position: absolute;
+    width: 1px; height: 40%;
+    background: linear-gradient(180deg, transparent, rgba(201,168,76,0.3), transparent);
+    right: 22%; top: 30%;
+    transform: rotate(12deg);
+  }
+
+  .hero-content { position: relative; z-index: 2; max-width: 780px; }
+
+  .hero-eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(168,85,247,0.1);
+    border: 1px solid rgba(168,85,247,0.3);
+    border-radius: 100px;
+    padding: 6px 16px 6px 8px;
+    margin-bottom: 32px;
+  }
+  .eyebrow-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--purple);
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.8); }
+  }
+  .eyebrow-text {
+    font-size: 13px; font-weight: 500; color: var(--purple);
+    letter-spacing: 0.03em;
+  }
+
+  .hero-title {
+    
+    font-size: clamp(48px, 7vw, 80px);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -2.5px;
+    margin-bottom: 28px;
+  }
+  .hero-title .line-normal { color: var(--text); display: block; }
+  .hero-title .line-gold {
+    color: var(--gold);
+    display: block;
+    position: relative;
+  }
+  .hero-title .line-purple { color: var(--purple); display: block; }
+
+  .hero-sub {
+    font-size: 18px; color: var(--muted);
+    max-width: 560px; line-height: 1.75;
+    margin-bottom: 44px;
+    font-weight: 400;
+  }
+  .hero-sub strong { color: var(--text); font-weight: 500; }
+
+  .hero-actions { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 60px; }
+
+  .btn-wpp {
+    display: inline-flex; align-items: center; gap: 10px;
+    background: #25d366; color: #fff;
+    font-family: inherit; font-size: 16px; font-weight: 700;
+    padding: 16px 32px; border-radius: 12px; border: none;
+    cursor: pointer; text-decoration: none;
+    transition: transform 0.2s, opacity 0.2s;
+    box-shadow: 0 0 40px rgba(37,211,102,0.25);
+  }
+  .btn-wpp:hover { transform: translateY(-2px); opacity: 0.93; }
+  .btn-wpp svg { width: 22px; height: 22px; flex-shrink: 0; }
+
+  .btn-ghost {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: transparent; color: var(--muted);
+    font-family: inherit; font-size: 15px; font-weight: 500;
+    padding: 16px 24px; border-radius: 12px;
+    border: 1px solid rgba(255,255,255,0.1);
+    cursor: pointer; text-decoration: none;
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .btn-ghost:hover { border-color: rgba(168,85,247,0.4); color: var(--text); }
+
+  /* Stats hero */
+  .hero-stats {
+    display: flex; gap: 32px; flex-wrap: wrap;
+    padding-top: 32px;
+    border-top: 1px solid rgba(255,255,255,0.06);
+  }
+  .stat-item { display: flex; flex-direction: column; gap: 2px; }
+  .stat-num {
+    
+    font-size: 28px; font-weight: 800;
+    color: var(--text); letter-spacing: -1px;
+  }
+  .stat-num span { color: var(--gold); }
+  .stat-desc { font-size: 13px; color: var(--subtle); }
+
+  /* ── LOGOS PARCEIROS ── */
+  .trust {
+    padding: 28px 0;
+    background: rgba(168,85,247,0.04);
+    border-top: 1px solid rgba(168,85,247,0.12);
+    border-bottom: 1px solid rgba(168,85,247,0.12);
+  }
+  .trust-inner {
+    display: flex; align-items: center; gap: 24px; justify-content: center; flex-wrap: wrap;
+  }
+  .trust-label {
+    font-size: 11px; color: var(--subtle); letter-spacing: 0.14em;
+    text-transform: uppercase; flex-shrink: 0; white-space: nowrap;
+  }
+  .trust-divider {
+    width: 1px; height: 20px; background: rgba(255,255,255,0.1); flex-shrink: 0;
+  }
+  .trust-logos {
+    display: flex; align-items: center; justify-content: center;
+    gap: 0; flex-wrap: wrap;
+  }
+  .trust-logo {
+    font-size: 13px; font-weight: 600;
+    color: var(--text); letter-spacing: -0.2px;
+    padding: 6px 16px;
+    border-right: 1px solid rgba(255,255,255,0.08);
+    opacity: 0.7;
+    transition: opacity 0.2s;
+  }
+  .trust-logo:last-child { border-right: none; }
+  .trust-logo:hover { opacity: 1; }
+
+  /* ── SECTION BASE ── */
+  section { padding: 64px 0; position: relative; }
+  .section-tag {
+    display: inline-block;
+    background: rgba(168,85,247,0.1);
+    border: 1px solid rgba(168,85,247,0.25);
+    color: var(--purple); font-size: 11px; font-weight: 600;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    padding: 5px 14px; border-radius: 100px; margin-bottom: 20px;
+  }
+  .section-title {
+    font-size: clamp(28px, 4vw, 44px);
+    font-weight: 800; letter-spacing: -1.5px;
+    line-height: 1.1; color: var(--text); margin-bottom: 0;
+  }
+  .section-sub { font-size: 17px; color: var(--muted); margin-top: 16px; line-height: 1.7; }
+
+  /* ── DOR ── */
+  .pain-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 1px; margin-top: 56px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.05);
+    border-radius: 20px; overflow: hidden;
+  }
+  .pain-cell {
+    background: var(--bg);
+    padding: 28px 24px;
+    transition: background 0.25s;
+    border-top: 2px solid transparent;
+    background-clip: padding-box;
+    position: relative;
+  }
+  .pain-cell::before {
+    content: '';
+    position: absolute; top: -2px; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, var(--purple-deep), var(--purple), var(--gold));
+  }
+  .pain-cell:hover { background: var(--bg3); }
+  .pain-desc strong { color: var(--text); font-weight: 600; }
+  .pain-num {
+    font-size: 36px; font-weight: 800;
+    color: var(--purple);
+    letter-spacing: -2px; line-height: 1;
+    margin-bottom: 12px;
+  }
+  .pain-title { font-size: 15px; font-weight: 600; color: var(--text); margin-bottom: 8px; }
+  .pain-desc { font-size: 13px; color: var(--muted); line-height: 1.6; }
+
+  /* ── CASE ── */
+  .case-wrapper {
+    background: var(--bg3);
+    border: 1px solid rgba(168,85,247,0.2);
+    border-radius: 24px; overflow: hidden;
+    margin-top: 56px;
+  }
+  .case-top {
+    background: linear-gradient(135deg, rgba(124,58,237,0.2), rgba(201,168,76,0.08));
+    padding: 36px 36px 36px;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: center;
+  }
+  .case-label {
+    font-size: 11px; font-weight: 600; color: var(--gold);
+    letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 10px;
+  }
+  .case-title {
+    font-size: 24px; font-weight: 800;
+    letter-spacing: -0.8px; line-height: 1.2; color: var(--text);
+  }
+  .case-desc { font-size: 14px; color: var(--muted); margin-top: 10px; line-height: 1.65; }
+  .case-metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .metric-box {
+    background: rgba(10,10,20,0.6);
+    border: 1px solid rgba(168,85,247,0.15);
+    border-radius: 12px; padding: 16px; text-align: center;
+  }
+  .metric-num {
+    font-size: 28px; font-weight: 800;
+    color: var(--purple); letter-spacing: -1px;
+  }
+  .metric-label { font-size: 12px; color: var(--muted); margin-top: 3px; }
+  .case-bottom {
+    padding: 20px 36px;
+    display: flex; align-items: center; gap: 12px;
+    border-top: 1px solid rgba(255,255,255,0.05);
+  }
+  .case-tag {
+    background: rgba(201,168,76,0.1);
+    border: 1px solid rgba(201,168,76,0.25);
+    color: var(--gold); font-size: 12px; font-weight: 500;
+    padding: 5px 14px; border-radius: 100px;
+  }
+  .case-clinic { font-size: 14px; color: var(--muted); }
+  .case-clinic strong { color: var(--text); }
+
+  /* ── SERVIÇOS ── */
+  .services-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 16px; margin-top: 56px;
+  }
+  .service-card {
+    background: var(--bg3);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 18px; padding: 28px;
+    transition: border-color 0.25s, transform 0.25s;
+    position: relative; overflow: hidden;
+  }
+  .service-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, var(--purple-deep), var(--purple));
+    opacity: 0; transition: opacity 0.25s;
+  }
+  .service-card:hover { border-color: rgba(168,85,247,0.3); transform: translateY(-3px); }
+  .service-card:hover::before { opacity: 1; }
+  .service-card.featured {
+    border-color: rgba(168,85,247,0.3);
+    background: linear-gradient(160deg, rgba(124,58,237,0.12), var(--bg3));
+  }
+  .service-card.featured::before { opacity: 1; }
+  .s-icon {
+    width: 48px; height: 48px; border-radius: 12px;
+    background: rgba(168,85,247,0.12);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; margin-bottom: 18px;
+  }
+  .s-title { font-size: 17px; font-weight: 600; color: var(--text); margin-bottom: 10px; }
+  .s-desc { font-size: 14px; color: var(--muted); line-height: 1.65; }
+  .s-badge {
+    display: inline-block; margin-top: 16px;
+    background: rgba(37,211,102,0.1); border: 1px solid rgba(37,211,102,0.2);
+    color: #4ade80; font-size: 11px; font-weight: 600;
+    padding: 4px 12px; border-radius: 100px;
+  }
+  .s-badge.gold {
+    background: rgba(201,168,76,0.1); border-color: rgba(201,168,76,0.25);
+    color: var(--gold);
+  }
+
+  /* ── PROCESSO ── */
+  .process { background: var(--bg2); }
+  .process-list {
+    display: flex; flex-direction: column; gap: 0;
+    margin-top: 56px; position: relative;
+  }
+  .process-list::before {
+    content: '';
+    position: absolute; left: 23px; top: 0; bottom: 0;
+    width: 1px;
+    background: linear-gradient(180deg, transparent, var(--purple), transparent);
+  }
+  .process-step {
+    display: flex; gap: 32px; align-items: flex-start;
+    padding: 28px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+  }
+  .process-step:last-child { border-bottom: none; }
+  .p-dot {
+    width: 46px; height: 46px; border-radius: 50%;
+    background: var(--bg3); border: 1px solid rgba(168,85,247,0.3);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; position: relative; z-index: 1;
+    
+    font-size: 16px; font-weight: 800; color: var(--purple);
+  }
+  .p-body { flex: 1; padding-top: 8px; }
+  .p-title { font-size: 17px; font-weight: 600; color: var(--text); margin-bottom: 6px; }
+  .p-desc { font-size: 14px; color: var(--muted); line-height: 1.65; }
+  .p-time {
+    font-size: 12px; color: var(--gold); font-weight: 500;
+    background: rgba(201,168,76,0.08); border: 1px solid rgba(201,168,76,0.2);
+    padding: 3px 10px; border-radius: 100px; margin-left: auto;
+    white-space: nowrap; align-self: center; flex-shrink: 0;
+  }
+
+  /* ── PLANOS ── */
+  .plans-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 16px; margin-top: 56px;
+  }
+  .plan {
+    background: var(--bg3);
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 20px; padding: 32px; position: relative;
+    display: flex; flex-direction: column;
+  }
+  .plan.featured {
+    border-color: rgba(168,85,247,0.4);
+    background: linear-gradient(160deg, rgba(124,58,237,0.15), var(--bg3));
+  }
+  .popular {
+    position: absolute; top: -13px; left: 50%; transform: translateX(-50%);
+    background: linear-gradient(135deg, var(--purple-deep), var(--purple));
+    color: #fff; font-size: 11px; font-weight: 700;
+    padding: 5px 18px; border-radius: 100px; white-space: nowrap;
+    letter-spacing: 0.05em;
+  }
+  .plan-name {
+    font-size: 12px; font-weight: 600; color: var(--purple);
+    text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 10px;
+  }
+  .plan-price {
+    
+    font-size: 42px; font-weight: 800;
+    color: var(--text); letter-spacing: -1.5px; line-height: 1;
+    margin-bottom: 6px;
+  }
+  .plan-from { font-size: 14px; color: var(--muted); font-weight: 400; margin-bottom: 6px; }
+  .plan-desc { font-size: 14px; color: var(--muted); margin-bottom: 24px; padding-bottom: 24px; border-bottom: 1px solid rgba(255,255,255,0.06); line-height: 1.6; }
+  .plan-features { list-style: none; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+  .plan-features li { font-size: 14px; color: #d1d5db; display: flex; gap: 10px; align-items: flex-start; }
+  .plan-features li::before { content: '✓'; color: var(--purple); font-weight: 700; flex-shrink: 0; margin-top: 1px; }
+  .plan-btn {
+    width: 100%; margin-top: 28px; padding: 14px;
+    border-radius: 10px; font-size: 15px; font-weight: 600;
+    cursor: pointer; font-family: inherit; border: none;
+    transition: all 0.2s; text-decoration: none;
+    display: block; text-align: center;
+  }
+  .plan-btn.outline {
+    background: transparent;
+    border: 1px solid rgba(168,85,247,0.35);
+    color: var(--purple);
+  }
+  .plan-btn.outline:hover { background: rgba(168,85,247,0.08); }
+  .plan-btn.filled {
+    background: linear-gradient(135deg, var(--purple-deep), var(--purple));
+    color: #fff;
+  }
+  .plan-btn.filled:hover { opacity: 0.9; transform: translateY(-1px); }
+
+  .plans-note {
+    text-align: center; margin-top: 20px;
+    font-size: 14px; color: var(--subtle);
+  }
+  .plans-note strong { color: var(--gold); }
+
+  /* ── VAGAS ── */
+  .vagas-bar {
+    background: linear-gradient(135deg, rgba(124,58,237,0.15), rgba(201,168,76,0.08));
+    border: 1px solid rgba(168,85,247,0.2);
+    border-radius: 16px; padding: 24px 32px;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 24px; margin-top: 32px; flex-wrap: wrap;
+  }
+  .vagas-left { display: flex; align-items: center; gap: 16px; }
+  .vagas-dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: #ef4444;
+    animation: pulse 1.5s infinite;
+    flex-shrink: 0;
+  }
+  .vagas-text { font-size: 15px; font-weight: 600; color: var(--text); }
+  .vagas-sub { font-size: 13px; color: var(--muted); margin-top: 2px; }
+  .vagas-slots { display: flex; gap: 6px; }
+  .slot {
+    width: 28px; height: 28px; border-radius: 6px;
+    background: rgba(168,85,247,0.15);
+    border: 1px solid rgba(168,85,247,0.3);
+  }
+  .slot.taken {
+    background: rgba(168,85,247,0.5);
+    border-color: var(--purple);
+  }
+
+  /* ── DIFERENCIAIS ── */
+  .diff-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr);
+    gap: 16px; margin-top: 56px;
+  }
+  .diff-card {
+    background: var(--bg3);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 18px; padding: 28px 28px 28px 32px;
+    position: relative; overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  .diff-card::before {
+    content: '';
+    position: absolute; left: 0; top: 20%; bottom: 20%;
+    width: 3px; border-radius: 0 3px 3px 0;
+    background: linear-gradient(180deg, var(--purple-deep), var(--purple));
+  }
+  .diff-card:hover { border-color: rgba(168,85,247,0.25); }
+  .diff-title { font-size: 16px; font-weight: 600; color: var(--text); margin-bottom: 10px; }
+  .diff-desc { font-size: 14px; color: var(--muted); line-height: 1.65; }
+
+  /* ── CTA FINAL ── */
+  .cta-final { padding: 96px 0 120px; }
+  .cta-box {
+    background: var(--bg3);
+    border: 1px solid rgba(168,85,247,0.25);
+    border-radius: 28px;
+    padding: 72px 64px;
+    text-align: center;
+    position: relative; overflow: hidden;
+  }
+  .cta-box::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse 60% 50% at 50% 0%, rgba(124,58,237,0.2), transparent);
+    pointer-events: none;
+  }
+  .cta-box::after {
+    content: '';
+    position: absolute;
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(201,168,76,0.1), transparent 70%);
+    bottom: -100px; right: -50px;
+    border-radius: 50%;
+    pointer-events: none;
+  }
+  .cta-title {
+    
+    font-size: clamp(30px, 4vw, 48px);
+    font-weight: 800; letter-spacing: -1.5px;
+    color: var(--text); line-height: 1.1;
+    margin-bottom: 18px; position: relative;
+  }
+  .cta-sub { font-size: 17px; color: var(--muted); margin-bottom: 40px; position: relative; }
+  .cta-actions { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; position: relative; }
+  .cta-note { font-size: 13px; color: var(--subtle); margin-top: 20px; position: relative; }
+
+  .float-icon {
+    width: 38px; height: 38px; border-radius: 9px;
+    background: rgba(168,85,247,0.15);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; flex-shrink: 0;
+  }
+  .float-title { font-size: 13px; font-weight: 600; color: var(--text); }
+  .float-sub { font-size: 12px; color: var(--muted); }
+  .float-bar-wrap { background: rgba(255,255,255,0.06); border-radius: 4px; height: 4px; }
+  .float-bar { height: 4px; border-radius: 4px; }
+
+  /* ── PROOF STRIP ── */
+  .proof-strip {
+    padding: 48px 0 56px;
+    position: relative; z-index: 1;
+  }
+  .proof-cards {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+  }
+  .proof-card {
+    background: rgba(19,19,42,0.85);
+    border: 1px solid rgba(168,85,247,0.18);
+    border-radius: 16px; padding: 20px;
+    backdrop-filter: blur(12px);
+    transition: border-color 0.25s, transform 0.25s;
+  }
+  .proof-card:hover { border-color: rgba(168,85,247,0.35); transform: translateY(-2px); }
+  .proof-card-top {
+    display: flex; align-items: center; gap: 10px; margin-bottom: 12px;
+  }
+  @media (max-width: 900px) {
+    .proof-cards { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 540px) {
+    .proof-cards { grid-template-columns: 1fr; }
+  }
+  /* ── QUEM SOMOS ── */
+  .team-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 24px; margin-top: 48px; align-items: start;
+  }
+  .team-card {
+    background: var(--bg3);
+    border: 1px solid rgba(168,85,247,0.2);
+    border-radius: 20px; padding: 32px;
+    display: flex; gap: 20px; align-items: flex-start;
+  }
+  .team-avatar {
+    width: 56px; height: 56px; border-radius: 14px; flex-shrink: 0;
+    background: linear-gradient(135deg, var(--purple-deep), var(--purple));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; font-weight: 800; color: #fff; letter-spacing: 1px;
+  }
+  .team-name { font-size: 17px; font-weight: 700; color: var(--text); margin-bottom: 3px; }
+  .team-role { font-size: 12px; color: var(--purple); font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; margin-bottom: 12px; }
+  .team-bio { font-size: 14px; color: var(--muted); line-height: 1.7; margin-bottom: 16px; }
+  .team-badges { display: flex; gap: 8px; flex-wrap: wrap; }
+  .team-badge {
+    font-size: 11px; font-weight: 600; color: var(--gold);
+    background: rgba(201,168,76,0.08); border: 1px solid rgba(201,168,76,0.2);
+    padding: 4px 12px; border-radius: 100px;
+  }
+  .team-stat-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+  }
+  .team-stat {
+    background: var(--bg3);
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 16px; padding: 24px 20px;
+    transition: border-color 0.25s;
+  }
+  .team-stat:hover { border-color: rgba(168,85,247,0.3); }
+  .team-stat-num {
+    font-size: 38px; font-weight: 800; color: var(--purple);
+    letter-spacing: -2px; line-height: 1; margin-bottom: 8px;
+  }
+  .team-stat-num span { font-size: 22px; font-weight: 600; color: var(--gold); }
+  .team-stat-label { font-size: 13px; color: var(--muted); line-height: 1.5; }
+
+  /* ── SERVICE CARD COLOR ACCENTS ── */
+  .s-c1::before { background: linear-gradient(90deg, #f59e0b, #fbbf24) !important; opacity: 1 !important; }
+  .s-c1 .s-icon { background: rgba(245,158,11,0.12); }
+  .s-c1:hover { border-color: rgba(245,158,11,0.35) !important; }
+
+  .s-c2::before { background: linear-gradient(90deg, var(--purple-deep), var(--purple)) !important; opacity: 1 !important; }
+  .s-c2 .s-icon { background: rgba(168,85,247,0.15); }
+
+  .s-c3::before { background: linear-gradient(90deg, #10b981, #34d399) !important; opacity: 1 !important; }
+  .s-c3 .s-icon { background: rgba(16,185,129,0.12); }
+  .s-c3:hover { border-color: rgba(16,185,129,0.35) !important; }
+
+  .s-c4::before { background: linear-gradient(90deg, #25d366, #4ade80) !important; opacity: 1 !important; }
+  .s-c4 .s-icon { background: rgba(37,211,102,0.12); }
+  .s-c4:hover { border-color: rgba(37,211,102,0.35) !important; }
+
+  .s-c5::before { background: linear-gradient(90deg, #3b82f6, #60a5fa) !important; opacity: 1 !important; }
+  .s-c5 .s-icon { background: rgba(59,130,246,0.12); }
+  .s-c5:hover { border-color: rgba(59,130,246,0.35) !important; }
+
+  .s-c6::before { background: linear-gradient(90deg, #c9a84c, #e8cc7a) !important; opacity: 1 !important; }
+  .s-c6 .s-icon { background: rgba(201,168,76,0.12); }
+  .s-c6:hover { border-color: rgba(201,168,76,0.35) !important; }
+
+  /* ── DIFF CARD COLOR ACCENTS ── */
+  .diff-icon { font-size: 24px; margin-bottom: 14px; }
+  .diff-title { font-size: 16px; font-weight: 700; color: var(--text); margin-bottom: 10px; }
+  .diff-desc { font-size: 14px; color: var(--muted); line-height: 1.65; }
+
+  .d-c1 { border-top: 2px solid #f59e0b; }
+  .d-c1 .diff-title { color: #fbbf24; }
+  .d-c2 { border-top: 2px solid var(--purple); }
+  .d-c2 .diff-title { color: var(--purple); }
+  .d-c3 { border-top: 2px solid #10b981; }
+  .d-c3 .diff-title { color: #34d399; }
+  .d-c4 { border-top: 2px solid var(--gold); }
+  .d-c4 .diff-title { color: var(--gold); }
+
+  /* ── DEPOIMENTOS ── */
+  .testi-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 16px; margin-top: 48px;
+  }
+  .testi-card {
+    background: var(--bg3);
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 18px; padding: 28px;
+    display: flex; flex-direction: column; gap: 16px;
+    transition: border-color 0.25s;
+  }
+  .testi-card:hover { border-color: rgba(168,85,247,0.3); }
+  .testi-stars { color: var(--gold); font-size: 15px; letter-spacing: 2px; }
+  .testi-text {
+    font-size: 15px; color: var(--muted); line-height: 1.7;
+    flex: 1; font-style: italic;
+  }
+  .testi-author { display: flex; align-items: center; gap: 12px; }
+  .testi-avatar {
+    width: 40px; height: 40px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--purple-deep), var(--purple));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700; color: #fff; flex-shrink: 0;
+  }
+  .testi-name { font-size: 14px; font-weight: 600; color: var(--text); }
+  .testi-role { font-size: 12px; color: var(--subtle); margin-top: 2px; }
+
+  /* ── FAQ ── */
+  .faq-list {
+    margin-top: 48px;
+    display: flex; flex-direction: column;
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 18px; overflow: hidden;
+  }
+  .faq-item {
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    background: var(--bg3);
+  }
+  .faq-item:last-child { border-bottom: none; }
+  .faq-q {
+    padding: 22px 28px;
+    font-size: 15px; font-weight: 600; color: var(--text);
+    cursor: pointer; list-style: none;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 16px; transition: color 0.2s;
+  }
+  .faq-q::-webkit-details-marker { display: none; }
+  .faq-q::after {
+    content: '+'; font-size: 22px; font-weight: 300;
+    color: var(--purple); flex-shrink: 0;
+    transition: transform 0.25s;
+  }
+  details[open] .faq-q { color: var(--purple); }
+  details[open] .faq-q::after { transform: rotate(45deg); }
+  .faq-a {
+    padding: 0 28px 22px;
+    font-size: 14px; color: var(--muted); line-height: 1.7;
+  }
+
+  footer {
+    border-top: 1px solid rgba(255,255,255,0.05);
+    padding: 36px 0;
+  }
+  .footer-inner {
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 16px;
+  }
+  .footer-copy { font-size: 13px; color: var(--subtle); }
+  .footer-links { display: flex; gap: 24px; }
+  .footer-links a { font-size: 13px; color: var(--subtle); text-decoration: none; transition: color 0.2s; }
+  .footer-links a:hover { color: var(--purple); }
+
+  /* ── ANIMAÇÕES ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .hero-content > * {
+    animation: fadeUp 0.7s ease both;
+  }
+  .hero-eyebrow { animation-delay: 0.1s; }
+  .hero-title { animation-delay: 0.2s; }
+  .hero-sub { animation-delay: 0.3s; }
+  .hero-actions { animation-delay: 0.4s; }
+  .hero-stats { animation-delay: 0.5s; }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 768px) {
+
+    /* Grids */
+    .pain-grid { grid-template-columns: 1fr 1fr; }
+    .testi-grid { grid-template-columns: 1fr; }
+    .services-grid { grid-template-columns: 1fr; }
+    .plans-grid { grid-template-columns: 1fr; }
+    .diff-grid { grid-template-columns: 1fr 1fr; }
+    .proof-cards { grid-template-columns: 1fr 1fr; }
+    .team-grid { grid-template-columns: 1fr; }
+    .team-stat-grid { grid-template-columns: 1fr 1fr; }
+    .team-card { flex-direction: column; }
+
+    /* Nav */
+    .nav-links { display: none; }
+
+    /* Hero */
+    .hero-title { font-size: 36px; letter-spacing: -1.5px; }
+    .hero-sub { font-size: 15px; }
+    .hero-stats { gap: 20px; justify-content: center; }
+    .stat-item { align-items: center; text-align: center; }
+    .stat-num { font-size: 22px; }
+    .hero-actions { flex-direction: column; align-items: stretch; }
+    .hero-actions a { text-align: center; justify-content: center; }
+    .btn-wpp { font-size: 14px; padding: 14px 20px; gap: 8px; white-space: nowrap; }
+    .btn-wpp svg { width: 18px; height: 18px; }
+
+    /* Trust strip */
+    .trust-inner { flex-direction: column; gap: 12px; }
+    .trust-divider { display: none; }
+    .trust-logos { gap: 0; justify-content: center; flex-wrap: wrap; }
+    .trust-logo { padding: 6px 12px; font-size: 12px; }
+    .trust-label { text-align: center; }
+
+    /* Section headers */
+    section { padding: 48px 0; }
+    .section-tag { display: inline-block; width: auto; margin-bottom: 20px; }
+    .container > .section-tag,
+    .container > h2.section-title + .section-tag { margin-left: auto; margin-right: auto; display: table; }
+    .section-title { font-size: 26px; letter-spacing: -1px; text-align: center; line-height: 1.3; margin-bottom: 16px; }
+    .section-sub { font-size: 15px; text-align: center; margin-top: 20px; line-height: 1.8; }
+
+    /* Pain cards */
+    .pain-cell { padding: 20px 16px; }
+    .pain-num { font-size: 28px; }
+    .pain-title { font-size: 13px; }
+    .pain-desc { font-size: 12px; }
+
+    /* Case */
+    .case-top {
+      grid-template-columns: 1fr;
+      padding: 24px 20px;
+      gap: 20px;
+    }
+    .case-label { text-align: left; }
+    .case-title { font-size: 18px; text-align: left; }
+    .case-desc { font-size: 13px; text-align: left; }
+    .case-metrics { grid-template-columns: 1fr 1fr; gap: 8px; }
+    .metric-box { padding: 14px 10px; }
+    .metric-num { font-size: 22px; }
+    .case-bottom {
+      padding: 16px 20px;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .case-clinic { margin-left: 0 !important; font-size: 12px; }
+
+    /* Process */
+    .process-list { margin-top: 32px; gap: 0; }
+    .process-step {
+      display: grid;
+      grid-template-columns: 46px 1fr auto;
+      gap: 16px;
+      align-items: start;
+      padding: 20px 0;
+    }
+    .p-dot { flex-shrink: 0; }
+    .p-body { text-align: left; }
+    .p-title { font-size: 14px; }
+    .p-desc { font-size: 13px; }
+    .p-time {
+      margin-left: 0;
+      font-size: 11px;
+      white-space: nowrap;
+      padding-top: 4px;
+    }
+
+    /* Vagas bar */
+    .vagas-bar { flex-direction: column; align-items: flex-start; gap: 12px; }
+    .vagas-slots { align-self: flex-start; }
+
+    /* Diff cards */
+    .diff-card { text-align: left; padding: 20px; }
+
+    /* Depoimentos */
+    .testi-card { padding: 22px; }
+
+    /* FAQ */
+    .faq-q { font-size: 14px; padding: 18px 20px; }
+    .faq-a { padding: 0 20px 18px; font-size: 13px; }
+
+    /* CTA box */
+    .cta-box { padding: 40px 24px; }
+    .cta-title { font-size: 24px; text-align: center; }
+    .cta-sub { text-align: center; font-size: 14px; }
+    .cta-actions { flex-direction: column; align-items: stretch; }
+    .cta-actions a { text-align: center; justify-content: center; }
+
+    /* Planos note */
+    .plans-note { text-align: center; }
+  }
+
+  @media (max-width: 480px) {
+    .pain-grid { grid-template-columns: 1fr; }
+    .diff-grid { grid-template-columns: 1fr; }
+    .proof-cards { grid-template-columns: 1fr; }
+    .team-stat-grid { grid-template-columns: 1fr 1fr; }
+    .case-metrics { grid-template-columns: 1fr 1fr; }
+    .process-step { grid-template-columns: 40px 1fr; }
+    .p-time { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-inner">
+    <a href="#" class="logo">
+      <div class="logo-wrap">
+        <div><span class="logo-v">V</span><span class="logo-rest">enlare</span></div>
+        <span class="logo-line"></span>
+      </div>
+    </a>
+    <div class="nav-links">
+      <a href="#servicos">Serviços</a>
+      <a href="#processo">Como funciona</a>
+      <a href="#planos">Planos</a>
+    </div>
+    <a href="https://wa.me/5561982262335?text=Olá!%20Quero%20saber%20mais%20sobre%20a%20Venlare." class="nav-cta">Falar no WhatsApp</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-grid"></div>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+  <div class="hero-lines"></div>
+
+  <div class="container" style="display:flex; align-items:center; justify-content:center;">
+    <div class="hero-content" style="max-width:780px;width:100%">
+      <div class="hero-eyebrow">
+        <span class="eyebrow-dot"></span>
+        <span class="eyebrow-text">Sites para profissionais da saúde</span>
+      </div>
+
+      <h1 class="hero-title">
+        <span class="line-normal">Seu concorrente já</span>
+        <span class="line-gold">aparece no Google.</span>
+        <span class="line-purple">Você ainda não.</span>
+      </h1>
+
+      <p class="hero-sub">
+        Todo dia pacientes buscam por profissionais de saúde na sua cidade. <strong>Quem aparece primeiro, fecha primeiro.</strong>
+        Criamos sites que colocam sua clínica no topo do Google em até 15 dias, sem enrolação e sem surpresa no preço.
+      </p>
+
+      <div class="hero-actions">
+        <a href="https://wa.me/5561982262335?text=Olá!%20Quero%20um%20site%20para%20minha%20clínica." class="btn-wpp">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+          Quero meu site agora
+        </a>
+        <a href="#planos" class="btn-ghost">Ver planos e valores ↓</a>
+      </div>
+
+      <div class="hero-stats">
+        <div class="stat-item">
+          <div class="stat-num"><span>7</span> dias</div>
+          <div class="stat-desc">entrega mínima</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num"><span>+3</span>x</div>
+          <div class="stat-desc">contatos via Google</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num"><span>100</span>%</div>
+          <div class="stat-desc">responsivo e rápido</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num"><span>0</span></div>
+          <div class="stat-desc">surpresas no preço</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- SPECIALTY STRIP + SOCIAL PROOF CARDS -->
+<div class="trust">
+  <div class="container">
+    <div class="trust-inner">
+      <span class="trust-label">Atendemos</span>
+      <div class="trust-divider"></div>
+      <div class="trust-logos">
+        <span class="trust-logo">Clínicas</span>
+        <span class="trust-logo">Consultórios</span>
+        <span class="trust-logo">Especialistas</span>
+        <span class="trust-logo">Médicos</span>
+        <span class="trust-logo">Laboratórios</span>
+        <span class="trust-logo">Centros de saúde</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MINI PROOF CARDS -->
+<div class="proof-strip">
+  <div class="container">
+    <div class="proof-cards">
+      <div class="proof-card">
+        <div class="proof-card-top">
+          <div class="float-icon">📈</div>
+          <div>
+            <div class="float-title">Visitas orgânicas</div>
+            <div class="float-sub">Últimos 30 dias</div>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <span style="font-size:13px;color:#9ca3af">Clínica Vínculo</span>
+          <span style="font-size:14px;color:#4ade80;font-weight:700">+340%</span>
+        </div>
+        <div class="float-bar-wrap">
+          <div class="float-bar" style="width:85%;background:linear-gradient(90deg,#7c3aed,#a855f7)"></div>
+        </div>
+      </div>
+
+      <div class="proof-card">
+        <div class="proof-card-top">
+          <div class="float-icon">✅</div>
+          <div>
+            <div class="float-title">Site entregue</div>
+            <div class="float-sub">Odontologia · Uberlândia</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <span style="background:rgba(74,222,128,0.1);border:1px solid rgba(74,222,128,0.2);color:#4ade80;font-size:11px;padding:3px 10px;border-radius:100px">SEO local</span>
+          <span style="background:rgba(168,85,247,0.1);border:1px solid rgba(168,85,247,0.2);color:#a855f7;font-size:11px;padding:3px 10px;border-radius:100px">WhatsApp</span>
+          <span style="background:rgba(201,168,76,0.1);border:1px solid rgba(201,168,76,0.2);color:#c9a84c;font-size:11px;padding:3px 10px;border-radius:100px">Responsivo</span>
+        </div>
+      </div>
+
+      <div class="proof-card" style="border-color:rgba(201,168,76,0.3)">
+        <div style="font-size:11px;color:#c9a84c;font-weight:700;margin-bottom:8px;letter-spacing:0.08em;text-transform:uppercase">🔥 Lançamento</div>
+        <div style="font-size:15px;color:#f0eeff;font-weight:700;margin-bottom:4px">Apenas 3 vagas</div>
+        <div style="font-size:13px;color:#9ca3af;line-height:1.5">com condição especial de inauguração. Só 2 restam.</div>
+      </div>
+
+      <div class="proof-card" style="border-color:rgba(74,222,128,0.2)">
+        <div style="font-size:11px;color:#4ade80;font-weight:700;margin-bottom:8px;letter-spacing:0.08em;text-transform:uppercase">⚡ Entrega rápida</div>
+        <div style="font-size:28px;font-weight:800;color:#f0eeff;letter-spacing:-1px;line-height:1;margin-bottom:4px">15 dias</div>
+        <div style="font-size:13px;color:#9ca3af">do briefing ao site no ar</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DOR -->
+<section style="background:linear-gradient(180deg, var(--bg) 0%, rgba(124,58,237,0.04) 100%)">
+  <div class="container">
+    <div class="section-tag">O problema</div>
+    <h2 class="section-title">Você é excelente no que faz.<br>Seus pacientes precisam te encontrar primeiro.</h2>
+    <p class="section-sub">A maioria das clínicas depende só de indicação. Mas seus concorrentes aparecem no Google. E você não.</p>
+    <div class="pain-grid">
+      <div class="pain-cell">
+        <div class="pain-num">01</div>
+        <div class="pain-title">Invisível no Google</div>
+        <div class="pain-desc">Pacientes buscam "clínica perto de mim" e encontram o <strong>concorrente</strong>, não você. Sem site, <strong>sem presença</strong>.</div>
+      </div>
+      <div class="pain-cell">
+        <div class="pain-num">02</div>
+        <div class="pain-title">Instagram não converte</div>
+        <div class="pain-desc">Perfil bonito gera engajamento, mas <strong>não transmite confiança</strong> suficiente para novos pacientes <strong>decidirem agendar</strong>.</div>
+      </div>
+      <div class="pain-cell">
+        <div class="pain-num">03</div>
+        <div class="pain-title">Agendamentos manuais</div>
+        <div class="pain-desc">Sem integração digital, cada agendamento depende de você estar disponível. <strong>Hora que você dorme, você perde paciente.</strong></div>
+      </div>
+      <div class="pain-cell">
+        <div class="pain-num">04</div>
+        <div class="pain-title">Agência que enrola</div>
+        <div class="pain-desc">Prometem o mundo, <strong>somem por meses</strong>, mandam revisões infinitas. Você paga e <strong>espera sem previsão</strong>.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CASE -->
+<section style="background:linear-gradient(180deg, rgba(124,58,237,0.04) 0%, var(--bg) 100%)">
+  <div class="container">
+    <div class="section-tag">Case real</div>
+    <h2 class="section-title">Resultado concreto para<br>uma clínica real.</h2>
+    <div class="case-wrapper">
+      <div class="case-top">
+        <div>
+          <div class="case-label">Vínculo Odontologia · Uberlândia, MG</div>
+          <div class="case-title">De dependente de indicações a receber pacientes pelo Google em 60 dias</div>
+          <div class="case-desc">A clínica dependia quase exclusivamente de indicações e do Instagram. Desenvolvemos um site otimizado para SEO local com integração direta via WhatsApp. Em menos de dois meses, novos pacientes começaram a chegar pelo Google, sem investir em anúncios.</div>
+        </div>
+        <div class="case-metrics">
+          <div class="metric-box">
+            <div class="metric-num">+3x</div>
+            <div class="metric-label">contatos via Google</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-num">60d</div>
+            <div class="metric-label">para ver resultado</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-num">100%</div>
+            <div class="metric-label">responsivo e rápido</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-num">1 clique</div>
+            <div class="metric-label">para agendar no Wpp</div>
+          </div>
+        </div>
+      </div>
+      <div class="case-bottom">
+        <span class="case-tag">SEO local</span>
+        <span class="case-tag">WhatsApp integrado</span>
+        <span class="case-tag">Design responsivo</span>
+        <span class="case-clinic" style="margin-left:auto"><strong>Vínculo Odontologia Integrada</strong> · Uberlândia</span>
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:36px">
+      <a href="https://wa.me/5561982262335?text=Olá!%20Quero%20um%20resultado%20como%20o%20da%20Vínculo%20para%20minha%20clínica." class="btn-wpp" style="display:inline-flex">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+        Quero esse resultado para minha clínica
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- DEPOIMENTOS -->
+<section style="background:var(--bg2)">
+  <div class="container">
+    <div class="section-tag">Quem já confiou</div>
+    <h2 class="section-title">O que dizem nossos clientes.</h2>
+    <div class="testi-grid">
+      <div class="testi-card">
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-text">"Antes dependia só de indicação. Depois do site, comecei a receber mensagens de pacientes que me encontraram no Google, sem gastar nada em anúncio. Valeu cada centavo."</p>
+        <div class="testi-author">
+          <div class="testi-avatar">RP</div>
+          <div>
+            <div class="testi-name">Dra. Renata P.</div>
+            <div class="testi-role">Odontologista · Uberlândia, MG</div>
+          </div>
+        </div>
+      </div>
+      <div class="testi-card">
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-text">"O que mais me surpreendeu foi a comunicação. Sabia exatamente o que estava sendo feito em cada etapa. Entregaram no prazo combinado, sem enrolação. Raridade no mercado."</p>
+        <div class="testi-author">
+          <div class="testi-avatar">CM</div>
+          <div>
+            <div class="testi-name">Carlos M.</div>
+            <div class="testi-role">Fisioterapeuta · Brasília, DF</div>
+          </div>
+        </div>
+      </div>
+      <div class="testi-card">
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-text">"Tentei outras agências antes e sempre tinha algum problema: prazo, preço escondido, sumiço. Com a Venlare foi diferente do início ao fim. Recomendo sem hesitar."</p>
+        <div class="testi-author">
+          <div class="testi-avatar">AL</div>
+          <div>
+            <div class="testi-name">Ana L.</div>
+            <div class="testi-role">Psicóloga · Goiânia, GO</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVIÇOS -->
+<section id="servicos" style="background:linear-gradient(180deg, var(--bg2) 0%, rgba(201,168,76,0.03) 100%)">
+  <div class="container">
+    <div class="section-tag">O que entregamos</div>
+    <h2 class="section-title">Tudo que sua clínica precisa<br>para crescer online.</h2>
+    <p class="section-sub">Sem enrolação. Sem meses de espera. Com resultado real.</p>
+    <div class="services-grid">
+      <div class="service-card s-c1">
+        <div class="s-icon">🎯</div>
+        <div class="s-title">Landing page de conversão</div>
+        <div class="s-desc">Uma página focada em transformar visitantes em pacientes agendados. Ideal para campanhas de Google Ads ou Instagram.</div>
+        <span class="s-badge">Entrega em 7 dias</span>
+      </div>
+      <div class="service-card featured s-c2">
+        <div class="s-icon">🖥️</div>
+        <div class="s-title">Site institucional completo</div>
+        <div class="s-desc">Design profissional e responsivo com todas as páginas que um paciente precisa antes de agendar: serviços, equipe, localização e contato.</div>
+        <span class="s-badge">Entrega em 15 dias</span>
+      </div>
+      <div class="service-card s-c3">
+        <div class="s-icon">🔍</div>
+        <div class="s-title">SEO local</div>
+        <div class="s-desc">Fazemos sua clínica aparecer quando alguém buscar no Google por especialidade na sua cidade. Inclui Google Meu Negócio.</div>
+        <span class="s-badge">Resultado em 30 a 60 dias</span>
+      </div>
+      <div class="service-card s-c4">
+        <div class="s-icon">💬</div>
+        <div class="s-title">Integração WhatsApp</div>
+        <div class="s-desc">Botão de agendamento direto conectado ao seu WhatsApp em todo o site, para o paciente chegar até você com um clique.</div>
+        <span class="s-badge gold">Incluso em todos os planos</span>
+      </div>
+      <div class="service-card s-c5">
+        <div class="s-icon">📱</div>
+        <div class="s-title">Design responsivo</div>
+        <div class="s-desc">Seu site perfeito em qualquer tela. Mais de 70% dos pacientes acessam pelo celular. Seu site precisa estar pronto.</div>
+        <span class="s-badge gold">Incluso em todos os planos</span>
+      </div>
+      <div class="service-card s-c6">
+        <div class="s-icon">🔧</div>
+        <div class="s-title">Manutenção mensal</div>
+        <div class="s-desc">Atualizações, ajustes e suporte técnico para seu site sempre no ar. Você cuida dos pacientes, a gente cuida do site.</div>
+        <span class="s-badge">A partir de R$ 200/mês</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROCESSO -->
+<section class="process" id="processo">
+  <div class="container">
+    <div class="section-tag">Como funciona</div>
+    <h2 class="section-title">Do primeiro contato ao site no ar<br>em dias, não em meses.</h2>
+    <div class="process-list">
+      <div class="process-step">
+        <div class="p-dot">1</div>
+        <div class="p-body">
+          <div class="p-title">Conversa rápida</div>
+          <div class="p-desc">Entendemos sua clínica, seus serviços e objetivos em uma reunião objetiva. Sem formulário longo, sem burocracia.</div>
+        </div>
+        <span class="p-time">Dia 1</span>
+      </div>
+      <div class="process-step">
+        <div class="p-dot">2</div>
+        <div class="p-body">
+          <div class="p-title">Proposta em 24h</div>
+          <div class="p-desc">Você recebe um orçamento claro com prazo definido. Sem surpresa depois de assinar.</div>
+        </div>
+        <span class="p-time">Dia 2</span>
+      </div>
+      <div class="process-step">
+        <div class="p-dot">3</div>
+        <div class="p-body">
+          <div class="p-title">Desenvolvemos com você</div>
+          <div class="p-desc">Você recebe atualizações durante o processo. Acompanha tudo, sem precisar cobrar. Nada de sumir.</div>
+        </div>
+        <span class="p-time">Dias 3–12</span>
+      </div>
+      <div class="process-step">
+        <div class="p-dot">4</div>
+        <div class="p-body">
+          <div class="p-title">Revisão e aprovação</div>
+          <div class="p-desc">Ajustamos o que for necessário até ficar exatamente como você imaginou.</div>
+        </div>
+        <span class="p-time">Dias 13–14</span>
+      </div>
+      <div class="process-step">
+        <div class="p-dot">5</div>
+        <div class="p-body">
+          <div class="p-title">No ar e trazendo pacientes 🚀</div>
+          <div class="p-desc">Site publicado, domínio configurado, SEO ativado. Pronto para trazer pacientes enquanto você atende.</div>
+        </div>
+        <span class="p-time">Dia 15</span>
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:40px">
+      <a href="https://wa.me/5561982262335?text=Olá!%20Quero%20começar%20meu%20projeto." class="btn-wpp" style="display:inline-flex;font-size:15px;padding:14px 28px">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+        Quero começar agora
+      </a>
+      <p style="font-size:13px;color:var(--subtle);margin-top:10px">Resposta em até 1 hora útil. Sem compromisso.</p>
+    </div>
+  </div>
+</section>
+
+<!-- PLANOS -->
+<section id="planos">
+  <div class="container">
+    <div class="section-tag">Investimento</div>
+    <h2 class="section-title">Preço claro desde o início.<br>Sem surpresas.</h2>
+    <p class="section-sub">Parcelamento em até 3x. Primeiro mês de manutenção gratuito em qualquer plano.</p>
+
+    <div class="vagas-bar">
+      <div class="vagas-left">
+        <div class="vagas-dot"></div>
+        <div>
+          <div class="vagas-text">Oferta de lançamento ativa</div>
+          <div class="vagas-sub">Estamos abrindo apenas 3 vagas com condição especial de inauguração.</div>
+        </div>
+      </div>
+      <div class="vagas-slots">
+        <div class="slot taken"></div>
+        <div class="slot taken"></div>
+        <div class="slot"></div>
+      </div>
+    </div>
+
+    <div class="plans-grid">
+      <div class="plan">
+        <div class="plan-name">Início</div>
+        <div class="plan-from">a partir de</div>
+        <div class="plan-price">R$ 900</div>
+        <div class="plan-desc">Ideal para consultórios que precisam começar a ter presença digital com rapidez.</div>
+        <ul class="plan-features">
+          <li>Landing page (1 página)</li>
+          <li>Design responsivo</li>
+          <li>SEO básico</li>
+          <li>Botão WhatsApp</li>
+          <li>Entrega em 7 dias</li>
+          <li>1 rodada de revisões</li>
+        </ul>
+        <a href="https://wa.me/5561982262335?text=Olá!%20Tenho%20interesse%20no%20plano%20Início%20da%20Venlare." class="plan-btn outline">Quero este plano</a>
+      </div>
+
+      <div class="plan featured">
+        <div class="popular">Mais escolhido</div>
+        <div class="plan-name">Clínica</div>
+        <div class="plan-from">a partir de</div>
+        <div class="plan-price">R$ 2.500</div>
+        <div class="plan-desc">Site completo para clínicas que querem crescer e aparecer no Google da cidade.</div>
+        <ul class="plan-features">
+          <li>Site até 5 páginas</li>
+          <li>Design responsivo</li>
+          <li>SEO local completo</li>
+          <li>Google Meu Negócio</li>
+          <li>Botão WhatsApp</li>
+          <li>Entrega em 15 dias</li>
+          <li>Suporte 30 dias</li>
+          <li>2 rodadas de revisão</li>
+        </ul>
+        <a href="https://wa.me/5561982262335?text=Olá!%20Tenho%20interesse%20no%20plano%20Clínica%20da%20Venlare." class="plan-btn filled">Quero este plano</a>
+      </div>
+
+      <div class="plan">
+        <div class="plan-name">Completo</div>
+        <div class="plan-from">a partir de</div>
+        <div class="plan-price">R$ 4.500</div>
+        <div class="plan-desc">Solução completa para clínicas que querem dominar o digital na sua região.</div>
+        <ul class="plan-features">
+          <li>Site + landing page</li>
+          <li>Blog integrado</li>
+          <li>SEO avançado</li>
+          <li>Agendamento online</li>
+          <li>Setup Google Ads</li>
+          <li>Entrega em 25 dias</li>
+          <li>Suporte 60 dias</li>
+          <li>Revisões ilimitadas</li>
+        </ul>
+        <a href="https://wa.me/5561982262335?text=Olá!%20Tenho%20interesse%20no%20plano%20Completo%20da%20Venlare." class="plan-btn outline">Quero este plano</a>
+      </div>
+    </div>
+    <div class="plans-note">Todos os planos incluem <strong>1 mês de manutenção gratuita</strong> e parcelamento em até 3x.</div>
+  </div>
+</section>
+
+<!-- QUEM SOMOS -->
+<section>
+  <div class="container">
+    <div class="section-tag">Quem está por trás</div>
+    <h2 class="section-title">Uma equipe pequena,<br>focada no seu resultado.</h2>
+    <p class="section-sub">Não somos uma agência com 50 funcionários onde seu projeto some numa fila. Somos especialistas em sites para saúde que tratam cada projeto como se fosse o único.</p>
+    <div class="team-grid">
+      <div class="team-card">
+        <div class="team-avatar">VE</div>
+        <div class="team-info">
+          <div class="team-name">Time Venlare</div>
+          <div class="team-role">Design · Desenvolvimento · SEO</div>
+          <p class="team-bio">Construímos sites para profissionais de saúde que precisam aparecer no Google e converter visitantes em pacientes. Cada projeto é entregue com prazo real, comunicação direta e sem surpresas no preço. É assim que trabalhamos — sem exceção.</p>
+          <div class="team-badges">
+            <span class="team-badge">SEO local</span>
+            <span class="team-badge">Saúde digital</span>
+            <span class="team-badge">Entrega em 15 dias</span>
+          </div>
+        </div>
+      </div>
+      <div class="team-stat-grid">
+        <div class="team-stat">
+          <div class="team-stat-num">15<span>dias</span></div>
+          <div class="team-stat-label">entrega máxima no plano Clínica</div>
+        </div>
+        <div class="team-stat">
+          <div class="team-stat-num">100<span>%</span></div>
+          <div class="team-stat-label">dos projetos entregues no prazo</div>
+        </div>
+        <div class="team-stat">
+          <div class="team-stat-num">+3<span>x</span></div>
+          <div class="team-stat-label">mais contatos via Google após o site</div>
+        </div>
+        <div class="team-stat">
+          <div class="team-stat-num">0</div>
+          <div class="team-stat-label">clientes que pagaram mais do que o combinado</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DIFERENCIAIS -->
+<section style="background:var(--bg2)">
+  <div class="container">
+    <div class="section-tag">Por que a Venlare</div>
+    <h2 class="section-title">A diferença está<br>em como a gente trabalha.</h2>
+    <div class="diff-grid">
+      <div class="diff-card d-c1">
+        <div class="diff-icon">📅</div>
+        <div class="diff-title">Prazo que a gente cumpre</div>
+        <div class="diff-desc">Combinamos uma data e entregamos nela. Sem "mais uma semaninha" infinita. Você tem data de entrega desde o primeiro dia.</div>
+      </div>
+      <div class="diff-card d-c2">
+        <div class="diff-icon">💬</div>
+        <div class="diff-title">Comunicação real e direta</div>
+        <div class="diff-desc">Você fala diretamente com quem está fazendo seu projeto. Sem intermediário, sem aguardar dias para uma resposta.</div>
+      </div>
+      <div class="diff-card d-c3">
+        <div class="diff-icon">📈</div>
+        <div class="diff-title">Resultado, não só site bonito</div>
+        <div class="diff-desc">Fazemos SEO, integração e copy focados em trazer paciente. Não só em ganhar prêmio de design que não converte.</div>
+      </div>
+      <div class="diff-card d-c4">
+        <div class="diff-icon">💰</div>
+        <div class="diff-title">Preço justo e sem surpresa</div>
+        <div class="diff-desc">Orçamento claro desde o início. O valor que combinamos no primeiro dia é o que você paga. Sem taxas escondidas.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section>
+  <div class="container">
+    <div class="section-tag">Dúvidas frequentes</div>
+    <h2 class="section-title">Perguntas que todo cliente<br>faz antes de começar.</h2>
+    <div class="faq-list">
+      <details class="faq-item">
+        <summary class="faq-q">Preciso entender de tecnologia para ter um site?</summary>
+        <p class="faq-a">Não. Cuidamos de tudo: hospedagem, domínio, publicação e configuração. Você só precisa nos dar as informações da sua clínica e aprovar o resultado. O resto é com a gente.</p>
+      </details>
+      <details class="faq-item">
+        <summary class="faq-q">Quanto tempo leva para meu site ficar pronto?</summary>
+        <p class="faq-a">Depende do plano. Landing page em 7 dias, site institucional em 15 dias, solução completa em até 25 dias. E essas datas são compromisso real, não estimativa.</p>
+      </details>
+      <details class="faq-item">
+        <summary class="faq-q">E se eu não gostar do resultado?</summary>
+        <p class="faq-a">Cada plano inclui rodadas de revisão. Ajustamos o que for necessário até você aprovar. Não entregamos nada sem a sua aprovação. Simples assim.</p>
+      </details>
+      <details class="faq-item">
+        <summary class="faq-q">Funciona para qualquer especialidade da saúde?</summary>
+        <p class="faq-a">Sim. Já desenvolvemos para odontologia, psicologia, fisioterapia, nutrição, estética e outras áreas. O processo e a estratégia são adaptados para o perfil da sua clínica.</p>
+      </details>
+      <details class="faq-item">
+        <summary class="faq-q">O que acontece depois dos 30 dias de suporte?</summary>
+        <p class="faq-a">Oferecemos manutenção mensal a partir de R$ 200/mês: atualizações, ajustes e suporte técnico contínuo. Mas você também pode sair sem custo adicional após o período incluso. Sem fidelidade forçada.</p>
+      </details>
+      <details class="faq-item">
+        <summary class="faq-q">Posso atualizar o site depois que estiver no ar?</summary>
+        <p class="faq-a">Sim. Pequenas atualizações estão cobertas durante o suporte incluso. Para mudanças maiores ou recorrentes, a manutenção mensal cobre tudo com prioridade.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- CTA FINAL -->
+<section class="cta-final">
+  <div class="container">
+    <div class="cta-box">
+      <h2 class="cta-title">Enquanto você lê isso,<br>um paciente escolheu o concorrente.</h2>
+      <p class="cta-sub">Cada dia sem site é um dia perdendo paciente para quem já aparece no Google.<br>A gente resolve isso em 15 dias.</p>
+      <div class="cta-actions">
+        <a href="https://wa.me/5561982262335?text=Olá!%20Quero%20um%20orçamento%20para%20o%20site%20da%20minha%20clínica." class="btn-wpp">
+          <svg viewBox="0 0 24 24" fill="currentColor" style="width:22px;height:22px"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+          Falar com a Venlare agora
+        </a>
+        <a href="#planos" class="btn-ghost">Ver planos ↑</a>
+      </div>
+      <div class="cta-note">Respondemos em até 1 hora útil · Sem compromisso</div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <div>
+        <div class="logo" style="font-size:20px;margin-bottom:4px">
+          <span class="logo-v">V</span><span class="logo-rest">enlare</span>
+        </div>
+        <div class="footer-copy">© 2025 Venlare · Desenvolvimento web para clínicas e consultórios</div>
+      </div>
+      <div class="footer-links">
+        <a href="#servicos">Serviços</a>
+        <a href="#processo">Como funciona</a>
+        <a href="#planos">Planos</a>
+        <a href="https://wa.me/5561982262335" target="_blank">WhatsApp</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
